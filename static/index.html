@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick-Summarize | Instant AI Text Synthesis</title>
+    <meta name="description" content="Production-ready AI text summarizer utility powered by FastAPI and real-time LLM token streaming.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation / Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-badge">
+                    <span class="status-dot"></span> Real-Time AI Streaming
+                </div>
+                <h1 class="app-title">Quick-Summarize <span class="accent-text">AI</span></h1>
+                <p class="app-subtitle">Simple, fast, and intelligent text synthesis in real time.</p>
+            </div>
+
+            <!-- Theme Toggle Button -->
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Switch Light/Dark Mode" aria-label="Toggle Theme">
+                <svg class="sun-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <span id="theme-label" class="theme-label">Dark Mode</span>
+            </button>
+        </header>
+
+        <!-- Main Content Workspace -->
+        <main class="workspace-grid">
+            <!-- Left Card: Input & Controls -->
+            <section class="card input-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        <h2>Source Text</h2>
+                    </div>
+
+                    <!-- Clean Header Toolbar Buttons -->
+                    <div class="header-action-group">
+                        <span class="sample-label">Presets:</span>
+                        <button type="button" class="chip-btn" id="sample-tech">Cloud Tech</button>
+                        <button type="button" class="chip-btn" id="sample-ai">Generative AI</button>
+                        <button type="button" id="clear-btn" class="icon-btn-secondary" title="Clear Text">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Style Selector Segment Bar -->
+                <div class="mode-bar-wrapper">
+                    <label class="control-label">Summary Mode</label>
+                    <div class="segmented-mode-bar" id="mode-selector">
+                        <button type="button" class="segment-btn active" data-mode="concise" id="mode-concise">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                            Concise
+                        </button>
+                        <button type="button" class="segment-btn" data-mode="detailed" id="mode-detailed">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            Detailed
+                        </button>
+                        <button type="button" class="segment-btn" data-mode="bullets" id="mode-bullets">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            Key Bullets
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textarea Editor -->
+                <div class="textarea-container">
+                    <textarea 
+                        id="input-text" 
+                        placeholder="Paste your document or article text here..."
+                        spellcheck="false"
+                    ></textarea>
+                </div>
+
+                <!-- Footer Bar with Counters and Main CTA -->
+                <div class="card-footer-bar">
+                    <div class="stats-info" id="input-stats">
+                        <span id="char-count">0</span> chars &nbsp;•&nbsp; <span id="word-count">0</span> words
+                    </div>
+                    
+                    <button type="button" id="summarize-btn" class="btn-primary">
+                        <span class="btn-content">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            Generate Summary
+                        </span>
+                        <span class="btn-loader hidden">
+                            <span class="spinner"></span> Streaming...
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Card: Summary Output -->
+            <section class="card output-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg class="title-icon sparkle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                        </svg>
+                        <h2>AI Summary Result</h2>
+                    </div>
+
+                    <div class="header-action-group">
+                        <span class="streaming-badge hidden" id="status-badge">
+                            <span class="badge-dot"></span> Streaming
+                        </span>
+                        <button type="button" id="copy-btn" class="icon-btn-secondary" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Banner -->
+                <div id="error-banner" class="alert-box alert-error hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span id="error-message">Streaming error occurred.</span>
+                </div>
+
+                <!-- Output Display Window -->
+                <div class="output-window" id="output-container">
+                    <div id="placeholder-view" class="empty-placeholder">
+                        <div class="placeholder-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <h3>Ready for your text</h3>
+                        <p>Paste text on the left and click "Generate Summary" to watch real-time AI results.</p>
+                    </div>
+                    
+                    <div id="summary-content" class="summary-text hidden"></div>
+                    <span id="streaming-cursor" class="streaming-cursor hidden"></span>
+                </div>
+
+                <!-- Footer Bar with Metadata -->
+                <div class="card-footer-bar">
+                    <div class="stats-info">
+                        Summary length: <span id="summary-word-count">0</span> words
+                    </div>
+                    <div class="status-info">
+                        Backend: <span class="backend-tag" id="backend-tag">Connecting...</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>FastAPI Engine &bull; Real-Time SSE Token Streaming &bull; Production Architecture</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-notification hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span id="toast-message">Copied to clipboard</span>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
